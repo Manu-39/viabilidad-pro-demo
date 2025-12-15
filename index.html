@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viabilidad PRO - Demo Preview (Próximamente)</title>
+    <!-- Carga de Tailwind CSS para estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de Chart.js para el gráfico de radar -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.min.js"></script>
+    <!-- Carga de chartjs-plugin-datalabels para etiquetas en el gráfico -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    
+    <style>
+        /* Configuración de fuente y modo oscuro */
+        :root {
+            color-scheme: dark;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117;
+            color: #c9d1d9;
+        }
+        /* Estilo para el contenedor principal de la aplicación */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        /* Estilo para el contenedor de Chart.js */
+        #chartContainer {
+            position: relative;
+            max-width: 500px; /* Tamaño máximo para el gráfico */
+            margin: 0 auto;
+        }
+        /* Estilo para el semáforo */
+        .viability-light {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            transition: background-color 0.5s ease-in-out;
+        }
+        /* Media Query para móvil: reorganiza el layout */
+        @media (max-width: 768px) {
+            .mobile-order-1 { order: 1; }
+            .mobile-order-2 { order: 2; }
+            .mobile-order-3 { order: 3; }
+            .mobile-order-4 { order: 4; }
+            .mobile-order-5 { order: 5; }
+        }
+
+        /* Estilo de la Superposición de DEMO */
+        #demoOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(13, 17, 23, 0.95); /* Fondo oscuro semi-transparente */
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+        .demo-content {
+            background-color: #161b22;
+            padding: 2.5rem;
+            border-radius: 1rem;
+            max-width: 600px;
+            border: 2px solid #2563eb; /* Borde azul llamativo */
+            box-shadow: 0 0 30px rgba(37, 99, 235, 0.5);
+        }
+    </style>
+    
+    <!-- ** AVISO IMPORTANTE: No se incluye lógica de Firebase o Gemini. Esto es solo una DEMO visual. ** -->
+</head>
+<body class="bg-[#0d1117] text-[#c9d1d9] min-h-screen">
+
+    <!-- Superposición de DEMO NO FUNCIONAL -->
+    <div id="demoOverlay">
+        <div class="demo-content">
+            <svg class="w-16 h-16 mx-auto text-blue-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2m-9 0V3h4v2m-4 0h4"></path>
+            </svg>
+            <h1 class="text-4xl font-extrabold text-white mb-2">¡Dominio Reservado!</h1>
+            <p class="text-xl text-blue-300 mb-6">Viabilidad PRO (Algoritmo V19)</p>
+            
+            <p class="text-gray-300 mb-4">La versión final del sistema de análisis de viabilidad está actualmente en desarrollo y ajuste por nuestro equipo de programadores, antes de su lanzamiento oficial.</p>
+            
+            <p class="text-lg font-semibold text-yellow-400 mb-6 border-y border-yellow-400 py-3">
+                Esta página es una **DEMOSTRACIÓN VISUAL** del esqueleto (UI) y la experiencia de usuario. <br>
+                **Ninguna función (sliders, IA, guardado) está operativa.**
+            </p>
+
+            <p class="text-gray-400">Próximamente disponible. Gracias por tu interés.</p>
+            <button onclick="document.getElementById('demoOverlay').classList.add('hidden')" class="mt-6 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition duration-200">
+                Ver la Interfaz (DEMO)
+            </button>
+        </div>
+    </div>
+    
+    <!-- CONTENIDO DEL ESQUELETO/DEMO VISUAL -->
+    <div class="app-container">
+        <!-- Título y Estado de la Aplicación -->
+        <header class="py-4 border-b border-gray-700 mb-6">
+            <h1 class="text-3xl font-bold text-blue-400">Viabilidad PRO <span class="text-xl font-normal text-gray-400">(Algoritmo V19)</span></h1>
+            <p class="text-sm text-red-400 mt-1">Modo: Demostración Visual No Funcional</p>
+            <p id="saveStatus" class="text-xs mt-1 text-red-500">Guardado y Conexión IA Deshabilitados en modo Demo.</p>
+        </header>
+
+        <!-- Contenedor Principal con Layout Adaptativo -->
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Columna 1: Semáforo y Puntuación (mobile-order-1) -->
+            <div class="lg:col-span-1 mobile-order-1">
+                <div class="bg-[#161b22] p-6 rounded-xl shadow-lg border border-gray-700">
+                    <h2 class="text-2xl font-semibold mb-4 text-center">Puntuación de Viabilidad</h2>
+
+                    <!-- Semáforo de Viabilidad -->
+                    <div class="flex flex-col items-center justify-center space-y-4 mb-6"
+                         role="region" aria-live="polite" aria-atomic="true">
+                        <div id="viabilityLight" class="viability-light"></div>
+                        <p id="viabilityStatus" class="text-xl font-bold transition-colors duration-500 text-yellow-400">MEDIA</p>
+                        <p class="text-4xl font-extrabold text-white" id="viabilityScore">50.0%</p>
+                    </div>
+
+                    <!-- Nombre del Proyecto -->
+                    <div class="mt-4">
+                        <label for="projectNameInput" class="block text-sm font-medium text-gray-400">Nombre del Proyecto</label>
+                        <input type="text" id="projectNameInput" class="w-full mt-1 p-2 bg-gray-800 border border-gray-700 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-white" placeholder="Ej: Plataforma de IA para la salud" oninput="window.handleInputWarning()" aria-label="Nombre del proyecto" value="DEMO: Peluquería en Balaguer">
+                    </div>
+
+                    <!-- Botones de Acción (Guardar/PDF/IA) -->
+                    <div class="mt-6 flex flex-col space-y-3">
+                        <button onclick="window.handleButtonWarning('Guardar')" class="w-full bg-green-800 text-gray-400 font-bold py-3 px-4 rounded-lg transition duration-200 shadow-md cursor-not-allowed" disabled>
+                            Guardar Proyecto (Demo)
+                        </button>
+                        <button onclick="window.handleButtonWarning('Generar PDF')" class="w-full bg-red-800 text-gray-400 font-bold py-3 px-4 rounded-lg transition duration-200 shadow-md cursor-not-allowed" disabled>
+                            Generar Reporte PRO (Demo)
+                        </button>
+                        <!-- Botón de Análisis Automático con IA -->
+                        <button onclick="window.handleButtonWarning('Análisis IA')" class="w-full bg-blue-800 text-gray-400 font-bold py-3 px-4 rounded-lg transition duration-200 shadow-md cursor-not-allowed" disabled>
+                            Análisis Automático (Demo)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna 2: Gráfico de Radar (mobile-order-2) -->
+            <div class="lg:col-span-1 mobile-order-2">
+                <div class="bg-[#161b22] p-6 rounded-xl shadow-lg border border-gray-700 h-full flex flex-col">
+                    <h2 class="text-xl font-semibold mb-4 text-center text-blue-300">Viabilidad Detallada por Eje</h2>
+                    <div id="chartContainer" class="flex-grow flex items-center justify-center">
+                        <canvas id="viabilityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna 3: Sliders y Controles (mobile-order-3) -->
+            <div class="lg:col-span-1 mobile-order-3">
+                <div id="slidersContainer" class="bg-[#161b22] p-6 rounded-xl shadow-lg border border-gray-700">
+                    <h2 class="text-xl font-semibold mb-4 text-blue-300">Ajuste de Parámetros (0-100)</h2>
+                    <!-- Sliders se generarán aquí -->
+                </div>
+            </div>
+
+            <!-- Fila Completa para Historial (Se deja vacío para la Demo) -->
+            <div class="lg:col-span-3 mt-6 mobile-order-4">
+                <div class="bg-[#161b22] p-6 rounded-xl shadow-lg border border-gray-700">
+                    <h2 class="text-xl font-semibold mb-4 text-blue-300">Historial de Proyectos (DEMO)</h2>
+                    <div id="historyList" class="space-y-3">
+                        <div class="p-4 bg-gray-800 rounded-lg text-gray-400 text-center">
+                            El historial y el guardado de proyectos están deshabilitados en esta demostración.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Lógica de la Aplicación (Solo UI y Demo Logic) -->
+    <script>
+        // ====================================================================
+        // CONFIGURACIÓN DE LA APLICACIÓN Y VARIABLES GLOBALES (DEMO)
+        // ====================================================================
+
+        let viabilityChart; // Instancia de Chart.js
+        window.appState = {
+            projectName: 'DEMO: Peluquería en Balaguer',
+            marketScore: 50,
+            financialScore: 50,
+            technicalScore: 50,
+            legalScore: 50,
+            teamScore: 50,
+            sustainabilityScore: 50,
+            viabilityScore: 50.0,
+            viabilityStatus: 'Media',
+        };
+        
+        const scoreLabels = {
+            marketScore: 'Mercado',
+            financialScore: 'Financiero',
+            technicalScore: 'Técnico',
+            legalScore: 'Legal/Regulatorio',
+            teamScore: 'Equipo/Talento',
+            sustainabilityScore: 'Sostenibilidad',
+        };
+
+        // ====================================================================
+        // FUNCIÓN DE ALERTA DE MODO DEMO
+        // ====================================================================
+        
+        // Simula la función de alerta sin usar window.alert
+        function showDemoMessage(message) {
+            const overlay = document.getElementById('demoOverlay');
+            const content = document.querySelector('.demo-content');
+            
+            // Actualizar contenido para la advertencia
+            document.getElementById('demoOverlay').classList.remove('hidden');
+            document.querySelector('.demo-content h1').textContent = "Modo DEMO";
+            document.querySelector('.demo-content .text-xl').textContent = "Función no disponible";
+            document.querySelector('.demo-content .text-gray-300').textContent = message;
+            document.querySelector('.demo-content .text-lg').innerHTML = "La funcionalidad real (IA, Guardado, PDF) está desactivada.";
+            document.querySelector('.demo-content .text-gray-400').textContent = "Pulsa el botón para volver a la demostración visual.";
+            document.querySelector('.demo-content button').textContent = "Volver";
+            document.querySelector('.demo-content svg').classList.add('hidden'); // Ocultar icono de dominio reservado
+        }
+        
+        window.handleButtonWarning = function(action) {
+            showDemoMessage(`La función de '${action}' está desactivada en esta demostración visual. Esta lógica se completará por el equipo de desarrollo.`);
+        }
+
+        window.handleInputWarning = function() {
+            // No mostrar advertencia en cada pulsación, solo loggear
+            console.log("Input en modo Demo. No se guarda.");
+        }
+
+
+        // ====================================================================
+        // GESTIÓN DEL ESTADO Y RENDERING (Solo UI)
+        // ====================================================================
+
+        /**
+         * Renderiza la interfaz de usuario (Sliders, Puntuación, Gráfico) a partir del estado.
+         */
+        window.renderAppState = function(state) {
+            window.appState = state;
+            document.getElementById('projectNameInput').value = state.projectName || '';
+            window.updateViabilityScore();
+            window.updateChart();
+            window.renderSliders();
+        };
+
+        /**
+         * Inicializa la interfaz de sliders y adjunta listeners.
+         */
+        window.renderSliders = function() {
+            const container = document.getElementById('slidersContainer');
+            container.innerHTML = ''; // Limpiar contenedor
+            
+            Object.keys(scoreLabels).forEach(key => {
+                const label = scoreLabels[key];
+                const value = window.appState[key];
+                
+                // Crea el elemento slider
+                const sliderDiv = document.createElement('div');
+                sliderDiv.className = 'mb-4';
+                sliderDiv.innerHTML = `
+                    <label for="${key}" class="block text-sm font-medium text-gray-400 flex justify-between" id="${key}Label">
+                        <span>${label}</span>
+                        <span class="font-bold text-blue-300" id="${key}Value">${value}</span>
+                    </label>
+                    <input type="range" id="${key}" min="0" max="100" value="${value}" 
+                           class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer range-lg mt-1"
+                           oninput="window.handleSliderChange('${key}', this.value)"
+                           role="slider"
+                           aria-valuemin="0"
+                           aria-valuemax="100"
+                           aria-valuenow="${value}"
+                           aria-label="${label} Puntuación">
+                `;
+                container.appendChild(sliderDiv);
+            });
+        };
+
+        /**
+         * Maneja el cambio de valor de un slider (Solo actualiza UI, no guarda).
+         */
+        window.handleSliderChange = function(key, value) {
+            const numericValue = parseInt(value, 10);
+            window.appState[key] = numericValue;
+            
+            // Actualiza el valor mostrado y ARIA
+            document.getElementById(`${key}Value`).textContent = numericValue;
+            document.getElementById(key).setAttribute('aria-valuenow', numericValue);
+
+            window.updateViabilityScore();
+            window.updateChart();
+
+            // Mensaje de demo
+            document.getElementById('saveStatus').textContent = 'Sliders actualizados visualmente. (Modo Demo)';
+        };
+
+        /**
+         * Calcula la puntuación de viabilidad y actualiza el Semáforo.
+         */
+        window.updateViabilityScore = function() {
+            const scores = Object.keys(scoreLabels).map(key => window.appState[key]);
+            if (scores.length === 0) return;
+
+            const totalScore = scores.reduce((sum, score) => sum + score, 0);
+            const rawAverage = totalScore / scores.length;
+            const viabilityScore = parseFloat(rawAverage.toFixed(1));
+
+            window.appState.viabilityScore = viabilityScore;
+
+            const scoreElement = document.getElementById('viabilityScore');
+            const statusElement = document.getElementById('viabilityStatus');
+            const lightElement = document.getElementById('viabilityLight');
+
+            let statusText, lightColor, textColor;
+
+            if (viabilityScore >= 75) {
+                statusText = 'ALTA';
+                lightColor = '#34d399'; // Verde esmeralda
+                textColor = 'text-green-400';
+            } else if (viabilityScore >= 50) {
+                statusText = 'MEDIA';
+                lightColor = '#fbbf24'; // Amarillo ámbar
+                textColor = 'text-yellow-400';
+            } else {
+                statusText = 'BAJA';
+                lightColor = '#f87171'; // Rojo
+                textColor = 'text-red-400';
+            }
+
+            window.appState.viabilityStatus = statusText;
+
+            scoreElement.textContent = `${viabilityScore}%`;
+            statusElement.textContent = statusText;
+            statusElement.className = `text-xl font-bold transition-colors duration-500 ${textColor}`;
+            lightElement.style.backgroundColor = lightColor;
+            lightElement.style.boxShadow = `0 0 20px ${lightColor}`; // Efecto de brillo
+        };
+
+        // ====================================================================
+        // GESTIÓN DEL GRÁFICO (CHART.JS)
+        // ====================================================================
+
+        /**
+         * Inicializa el gráfico de radar de Chart.js.
+         */
+        window.initChart = function() {
+            const ctx = document.getElementById('viabilityChart').getContext('2d');
+            Chart.register(ChartDataLabels);
+
+            const data = {
+                labels: Object.values(scoreLabels),
+                datasets: [{
+                    label: 'Puntuación de Viabilidad',
+                    data: Object.keys(scoreLabels).map(key => window.appState[key]),
+                    backgroundColor: 'rgba(59, 130, 246, 0.4)', // Azul Tailwind 500
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    pointBackgroundColor: 'rgb(59, 130, 246)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgb(59, 130, 246)',
+                    borderWidth: 2,
+                }]
+            };
+
+            const options = {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(201, 209, 217, 0.2)' },
+                        grid: { color: 'rgba(201, 209, 217, 0.3)' },
+                        pointLabels: {
+                            font: { size: 14, family: 'Inter' },
+                            color: '#c9d1d9',
+                        },
+                        ticks: {
+                            maxTicksLimit: 5,
+                            stepSize: 20,
+                            beginAtZero: true,
+                            max: 100,
+                            backdropColor: '#161b22', // Fondo para los números
+                            color: '#8b949e',
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    datalabels: {
+                        color: '#ffffff',
+                        font: { weight: 'bold' },
+                        formatter: (value) => `${value}%`
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: (context) => `${context.label}: ${context.raw}%`
+                        }
+                    }
+                }
+            };
+
+            viabilityChart = new Chart(ctx, {
+                type: 'radar',
+                data: data,
+                options: options
+            });
+        };
+
+        /**
+         * Actualiza los datos del gráfico con el estado actual de la aplicación.
+         */
+        window.updateChart = function() {
+            if (viabilityChart) {
+                viabilityChart.data.datasets[0].data = Object.keys(scoreLabels).map(key => window.appState[key]);
+                viabilityChart.update();
+            }
+        };
+        
+        // ====================================================================
+        // INICIALIZACIÓN DE LA APLICACIÓN
+        // ====================================================================
+
+        window.onload = function() {
+            window.initChart();
+            window.renderAppState(window.appState); // Renderiza el estado inicial de la demo
+        };
+    </script>
+</body>
+</html>
